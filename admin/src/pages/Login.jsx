@@ -1,0 +1,52 @@
+import React, { useState } from 'react'
+import { Navigate, useNavigate } from 'react-router-dom';
+import axios from "axios";
+import { toast } from 'react-toastify';
+
+export default function Login() {
+  const [logger,setLogger]=useState("Admin");
+  const [email,setEmail]=useState("");
+  const [password,setPassword]=useState("");
+
+  const navigate=useNavigate();
+
+  async function onSubmitHandler(e){
+    e.preventDefault();
+    try{
+       if(logger==='Admin'){
+         const {data}=await axios.post(`http://localhost:3000/api/admin/login`,{email,password});
+         if(data.success){
+          navigate("/");
+          toast.success("Logged In Successfully");
+         }else{
+          toast.error(data.message);
+         }
+       }
+    }catch(err){
+      console.log(err.message);
+    }
+  }
+
+  return (
+    <div className='flex items-center justify-center h-screen'>
+      <form onSubmit={onSubmitHandler}>
+        <div className='flex flex-col gap-5 m-1/2 rounded-2xl  p-8 shadow-xl min-w-100 text-gray-600 border border-gray-200'>
+          <p className='text-2xl font-bold text-center bg-gray-50'><span className='text-[#5F6FFF]'>{logger}</span> Login</p>
+          <div  className="text-sm">
+            <p>Email:</p>
+            <input className="border border-gray-300 w-full p-2 rounded-md my-2" type='email' name='email' placeholder={`${logger}@example.com`} value={email} onChange={(e)=>setEmail(e.target.value)} required/>
+          </div>
+          <div className="text-sm">
+            <p>Password:</p>
+            <input className="border border-gray-300 w-full p-2 rounded-md my-2" type='password' name='password' value={password} onChange={(e)=>setPassword(e.target.value)} required/>
+          </div>
+          <button className='bg-[#5F6FFF] py-1 text-white rounded-md'>Login</button>
+          <p className="text-sm">{logger=='Admin'?"Doctor":"Admin"} login? <span onClick={()=>{
+            if(logger=="Admin") setLogger("Doctor");
+            else setLogger("Admin");
+          }} className='text-[#5F6FFF] underline cursor-pointer'>Click here</span></p>
+        </div>
+      </form>
+    </div>
+  )
+}

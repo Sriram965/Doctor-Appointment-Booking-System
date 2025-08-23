@@ -1,11 +1,11 @@
 import bcrypt from "bcrypt";
 import {v2 as cloudinary} from "cloudinary";
 import {doctorModel} from "../models/doctorModel.js";
+import validator from "validator"
 
 
 
 //adding a new doctor
-
 export async function addDoctor(req, res) {
   try {
     const {
@@ -21,7 +21,7 @@ export async function addDoctor(req, res) {
 
     //for password
     if(password.length<8){
-        return res.json({success:false,message:"enter a strog password"});
+        return res.json({success:false,message:"enter a strog password and a password of length 8"});
     }
 
     //hashing password using bcrypt
@@ -37,8 +37,9 @@ export async function addDoctor(req, res) {
     const newDoctor=new doctorModel(doctorData);
     await newDoctor.save();
     return res.json({success:true,message:"new Doctor Details Added Successfully!"});
-
+    
   } catch (err) {
+    console.log("hello");
     console.log(err.message);
     return res.json({success:false,message:err.message});
   }
@@ -48,15 +49,23 @@ export async function addDoctor(req, res) {
 export async function adminLogin(req,res) {
   try{
     const {email,password}=req.body;
-    
     if(email===process.env.ADMIN_EMAIL && password===process.env.ADMIN_PASSWORD){
-        return res.json({success:true,message:err.message});
+        return res.json({success:true});
     }else{
       return res.json({success:false,message:"invalid Credentials"});
     }
-
   }catch (err) {
     console.log(err.message);
     return res.json({success:false,message:err.message});
+  }
+}
+
+//api for getting all the doctors
+export async function allDoctors(req,res){
+  try{
+      const data=await doctorModel.find({}).select("-password");
+      res.json({success:true,doctors:data});
+  }catch(err){
+    return res.json({success:false,message:err.message})
   }
 }
