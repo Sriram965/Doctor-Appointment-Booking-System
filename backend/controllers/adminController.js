@@ -39,7 +39,6 @@ export async function addDoctor(req, res) {
     return res.json({success:true,message:"new Doctor Details Added Successfully!"});
     
   } catch (err) {
-    console.log("hello");
     console.log(err.message);
     return res.json({success:false,message:err.message});
   }
@@ -62,6 +61,7 @@ export async function adminLogin(req,res) {
 
 //api for getting all the doctors
 export async function allDoctors(req,res){
+  console.log("hello");
   try{
       const data=await doctorModel.find({}).select("-password");
       res.json({success:true,doctors:data});

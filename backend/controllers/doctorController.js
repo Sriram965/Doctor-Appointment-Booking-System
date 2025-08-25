@@ -1,1 +1,16 @@
+import { doctorModel } from "../models/doctorModel.js";
 
+
+export async function  toggleDoctorAvailaibility(req,res){
+    const {id,availaible}=req.body;
+    
+    try{
+       const result=await doctorModel.findByIdAndUpdate(id,{availaible:availaible});
+       console.log(result);
+       res.json({success:true,message:"Changed Successfully!"});
+    }catch(err){
+        res.json({success:false,message:err.message})
+    }
+
+    
+}
