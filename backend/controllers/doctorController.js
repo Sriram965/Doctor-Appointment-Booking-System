@@ -10,7 +10,14 @@ export async function  toggleDoctorAvailaibility(req,res){
        res.json({success:true,message:"Changed Successfully!"});
     }catch(err){
         res.json({success:false,message:err.message})
-    }
-
-    
+    } 
 }
+
+export async function getAllDoctors(req,res){
+    try{
+      const result=await doctorModel.find({}).select(['-email','-password']);
+      res.json({success:true,doctors:result});
+    }catch(err){
+        res.json({success:false,message:err.message});
+    }
+} 
