@@ -1,11 +1,16 @@
 import React from 'react'
-import { Outlet } from 'react-router-dom';
+import { Outlet, Navigate } from 'react-router-dom';
 import Navigation from './Navigation';
 import Header from './Header';
+import { useContext } from 'react';
+import { AppContext } from '../context/AppContext';
 
 export default function Layout() {
+  // const {loggedIn}=useContext(AppContext);
+  
   return (
-    <div>
+    <>
+       {localStorage.getItem("atoken") ? <div>
       <Header />
       <div className="flex">
         <Navigation />
@@ -13,6 +18,8 @@ export default function Layout() {
           <Outlet />
         </div>
       </div>
-    </div>
+    </div> : <Navigate to="/logout" />}
+    </>
+    
   )
 }

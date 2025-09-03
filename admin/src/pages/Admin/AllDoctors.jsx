@@ -11,8 +11,6 @@ export default function AllDoctors() {
     getAllDoctors();
   },[])
 
-  
-
   return (
     <div className='text-gray-800'>
       <p className='my-7 text-2xl font-medium'>All Doctors</p>

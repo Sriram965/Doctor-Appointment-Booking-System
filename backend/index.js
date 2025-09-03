@@ -1,7 +1,7 @@
 import express from "express";
 import cors from 'cors'
 import 'dotenv/config'
-import { connectDB } from "./config/mongodb.js";
+import { connectDB } from "./config/mongoDB.js";
 import { connectCloudinary } from "./config/cloudinary.js";
 import {adminRouter} from "./routes/adminRoute.js";
 import { doctorRouter } from "./routes/doctorRoute.js";
@@ -11,12 +11,16 @@ import { userRouter } from "./routes/userRoute.js";
 const app=express();
 const port=process.env.PORT;
 
+//common middlewares
 app.use(express.json());
 app.use(cors());
-connectDB();
-connectCloudinary();
 app.use(express.static("/assets/images"));
 app.use(express.urlencoded({extended:false}));
+
+//connecting with cloudinary, mongoDB
+connectDB();
+connectCloudinary();
+
 
 //api endpoints
 app.use("/api/admin",adminRouter);

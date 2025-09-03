@@ -16,10 +16,12 @@ import "react-toastify/dist/ReactToastify.css";
 function App() {
   return (
      <div className="px-5 py-2">
-     <ToastContainer />
+      <ToastContainer />
       <Routes>
-        <Route index path="/logout" element={<Login />} />
+        <Route index element={<Login />} />
+        <Route path="/logout" element={<Login />} />
         <Route path="/admin" element={<Layout />}>
+          <Route index element={<Dashboard />} />
           <Route path="dashboard"  element={<Dashboard />} />
           <Route path="appointments" element={<Appointments />} />
           <Route path="add-doctor" element={<DoctorForm />} />
@@ -27,9 +29,8 @@ function App() {
           <Route path="patients-list" element={<AllPatients />} />
         </Route>
       </Routes>
-      
     </div>
   )
 }
 
-export default App
+export default App;

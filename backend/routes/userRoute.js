@@ -1,5 +1,7 @@
 import express from "express";
-import { getProfileData, registerUser, userLogin } from "../controllers/userController.js";
+import { bookAppointment, editMyProfile, getProfileData, registerUser, userLogin } from "../controllers/userController.js";
+import { upload } from "../middlewares/multer.js";
+import { authUser } from "../middlewares/authUser.js";
 
 
 export const userRouter =express.Router();
@@ -9,4 +11,6 @@ export const userRouter =express.Router();
 
 userRouter.post("/register",registerUser);
 userRouter.post("/login",userLogin);
-userRouter.post("/getMyProfile",getProfileData)
+userRouter.get("/getMyProfile",authUser,getProfileData);
+userRouter.post("/edit-my-profile",authUser,upload.single("image"),editMyProfile);
+userRouter.post("/book-appointment",bookAppointment);

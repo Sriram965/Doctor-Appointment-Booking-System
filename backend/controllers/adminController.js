@@ -1,7 +1,8 @@
 import bcrypt from "bcrypt";
 import {v2 as cloudinary} from "cloudinary";
 import {doctorModel} from "../models/doctorModel.js";
-import validator from "validator"
+import validator from "validator";
+import jwt from "jsonwebtoken"
 
 
 
@@ -20,14 +21,14 @@ export async function addDoctor(req, res) {
     }
 
     //for password
-    if(password.length<8){
+    if(password.length<6){
         return res.json({success:false,message:"enter a strog password and a password of length 8"});
     }
 
     //hashing password using bcrypt
     const hashedPassword=await bcrypt.hash(password,10);
 
-    //uploading image to cloudinary
+    //uploading image to cloudinary here already multer will add file to the request 
     const imageUpload=await cloudinary.uploader.upload(req.file.path,{resource_type:"image"});
     const imageURL=imageUpload.secure_url;
 
@@ -49,9 +50,10 @@ export async function adminLogin(req,res) {
   try{
     const {email,password}=req.body;
     if(email===process.env.ADMIN_EMAIL && password===process.env.ADMIN_PASSWORD){
-        return res.json({success:true});
+        const token=jwt.sign({email:email},process.env.JWT_SECRET_TOKEN);
+        return res.json({success:true,token:token});
     }else{
-      return res.json({success:false,message:"invalid Credentials"});
+      return res.json({success:false,message:"Invalid Credentials"});
     }
   }catch (err) {
     console.log(err.message);
@@ -61,7 +63,6 @@ export async function adminLogin(req,res) {
 
 //api for getting all the doctors
 export async function allDoctors(req,res){
-  console.log("hello");
   try{
       const data=await doctorModel.find({}).select("-password");
       res.json({success:true,doctors:data});

@@ -2,11 +2,16 @@ import React, { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom';
 import axios from "axios";
 import { toast } from 'react-toastify';
+import { useContext } from 'react';
+import { AppContext } from '../context/AppContext';
+import { AdminContext } from '../context/AdminContext';
 
 export default function Login() {
   const [logger,setLogger]=useState("Admin");
   const [email,setEmail]=useState("");
   const [password,setPassword]=useState("");
+  const {setLoggedIn} =useContext(AppContext);
+  const {setAToken}=useContext(AdminContext);
 
   const navigate=useNavigate();
 
@@ -14,9 +19,10 @@ export default function Login() {
     e.preventDefault();
     try{
        if(logger==='Admin'){
-         const {data}=await axios.post(`http://localhost:3000/api/admin/login`,{email,password});
+         const {data}=await axios.post(`${import.meta.env.VITE_BACKEND_URL}login`,{email,password});
          if(data.success){
-          navigate("/");
+          localStorage.setItem("atoken",data.token);
+          navigate("/admin");
           toast.success("Logged In Successfully");
          }else{
           toast.error(data.message);
@@ -24,6 +30,7 @@ export default function Login() {
        }
     }catch(err){
       console.log(err.message);
+      toast.error(err.message);
     }
   }
 
@@ -40,7 +47,7 @@ export default function Login() {
             <p>Password:</p>
             <input className="border border-gray-300 w-full p-2 rounded-md my-2" type='password' name='password' value={password} onChange={(e)=>setPassword(e.target.value)} required/>
           </div>
-          <button className='bg-[#5F6FFF] py-1 text-white rounded-md'>Login</button>
+          <button className='bg-[#5F6FFF] py-1 text-white rounded-md cursor-pointer'>Login</button>
           <p className="text-sm">{logger=='Admin'?"Doctor":"Admin"} login? <span onClick={()=>{
             if(logger=="Admin") setLogger("Doctor");
             else setLogger("Admin");

@@ -40,6 +40,8 @@ export default function DoctorForm() {
   async function handleSubmit(e){
     e.preventDefault();
 
+    if(!details.image) return toast.error("Upload Image");
+
     const formDoctor=new FormData();
     formDoctor.append("name",details.name);
     formDoctor.append("email",details.email);
@@ -52,16 +54,22 @@ export default function DoctorForm() {
     formDoctor.append("address",JSON.stringify(details.address));
     formDoctor.append("fees",details.fees);
 
-    if(!details.image) return toast.error("Upload Image");
 
     setLoading(true);
-    const {data}=await axios.post("http://localhost:3000/api/admin/add-doctor",formDoctor);
-    setLoading(false);
-    if(data.success)toast.success(data.message);
-    else toast.error(data.message);
-
-    setDetails(initialDetails);
-    setPreview(null);
+    try{
+        const {data}=await axios.post(`${import.meta.env.VITE_BACKEND_URL}add-doctor`,formDoctor,{headers:{
+          Authorisation:`Bearer ${localStorage.getItem("atoken")}`
+        }});
+        console.log(data);
+        setLoading(false);
+        if(data.success)toast.success(data.message);
+        else toast.error(data.message);
+    }catch(err){
+       toast.error(err.message);
+    }finally{
+      setDetails(initialDetails);
+      setPreview(null);
+    }
   }
 
   return (
