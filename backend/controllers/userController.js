@@ -1,5 +1,6 @@
 import validator from "validator";
 import { userModel } from "../models/userModel.js";
+import { doctorModel } from "../models/doctorModel.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import {v2 as cloudinary} from "cloudinary";
@@ -47,7 +48,7 @@ export async function userLogin(req,res){
 export async function getProfileData(req,res) {
 
     try{
-       const email=req.body.email;
+       const {email}=req.user;
        const result=await userModel.findOne({email:email}).select("-password");
        res.json({success:true,user:result});
     }catch(err){
@@ -56,7 +57,6 @@ export async function getProfileData(req,res) {
 }
 
 export async function editMyProfile(req,res){
-   console.log(req.body);
    try{
       const {id,name,phone,gender,birthday,address,email}=req.body;
       console.log(req.body);
@@ -74,15 +74,63 @@ export async function editMyProfile(req,res){
 }
 
 //api for booking appointment
-
 export async function bookAppointment(req,res){
    try{
-      const {userId,docId,slotDate,slotTime}=req.body;
-      const newone={userId,docId,slotDate,slotTime};
+      const {userId,docId,slotDate,slotTime,amount}=req.body;
+      const docData=await doctorModel.findById(docId).select("-password");
+
+      let slots_booked=docData.slots_booked;
+      
+      if(slots_booked && slots_booked[slotDate] ){
+         if(slots_booked[slotDate].includes(slotTime)){
+            return res.json({success:false,message:"Slot is not Availaible!"})
+         }else{
+            slots_booked[slotDate].push(slotTime);
+         }
+      }else{
+         slots_booked[slotDate]=[];
+         slots_booked[slotDate].push(slotTime);
+      }
+
+      const newone={userId,docId,slotDate,slotTime,amount};
       const newAppointment=new appointmentModel(newone);
       await newAppointment.save();
+
+      await doctorModel.findByIdAndUpdate(docId,{slots_booked});
       return res.json({success:true,message:"Successfully Booked Appointmnet"});
    }catch(err){
-      return res.json({success:false,message:"Unable to book appointment"})
+       if (!res.headersSent) {
+      return res.status(500).json({ success:false, message:"Unable to book appointment" });
+    }
+   }
+}
+
+//getting all the appointments of user
+
+export async function getAllAppointments(req,res){
+   const {id}=req.body;
+   const appointmentInfo=await appointmentModel.find({userId:id});
+   try{
+      return res.json({success:true,message:"Fetched Successfully",appointments:appointmentInfo});
+   }catch(err){
+      return res.json({success:false,message:err.message});
+   }
+}
+
+//cancel the appointment
+
+export async function cancelAppointment(req,res){
+   const {a_id}=req.body;
+   try{
+      const appointment=await appointmentModel.findById(a_id);
+      const docData=await doctorModel.findById(appointment.docId);
+      const slots_booked=docData.slots_booked;
+      const ind=slots_booked[appointment.slotDate].findIndex(time => time===appointment.slotTime);
+      slots_booked[appointment.slotDate].splice(ind,1);
+      await doctorModel.findByIdAndUpdate(docData._id,{slots_booked});
+      await appointmentModel.findByIdAndUpdate(a_id,{cancelled:true});
+      return res.json({success:true,message:"Cancelled the appointment"});
+   }catch(err){
+      return res.json({success:false,message:err.message});
    }
 }
