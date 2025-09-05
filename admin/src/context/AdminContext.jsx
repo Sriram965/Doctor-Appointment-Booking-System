@@ -1,18 +1,24 @@
-import { useState } from "react";
-import { createContext } from "react";
+import { useState,useEffect } from "react";
+import { createContext ,useContext} from "react";
 import { toast } from "react-toastify";
 import axios from "axios";
+import { AppContext } from "./AppContext";
 
 export const AdminContext = createContext();
 
 export const AdminContextProvider = (props) => {
-  const [doctors, setDoctors] = useState([]);
+  const {logger}=useContext(AppContext);
 
-  async function getAllDoctors() {
+  const [doctors, setDoctors] = useState([]);
+  const [appointments,setAppintments]=useState([]);
+  const [users,setUsers]=useState([]);
+
+
+  async function getAllDoctors() { 
     try {
       const { data } = await axios.get(
-        `${import.meta.env.VITE_BACKEND_URL}all-doctors`,{headers:{
-          Authorisation:`Bearer ${localStorage.getItem("atoken")}`
+        `http://localhost:3000/api/doctor/list`,{headers:{
+          Authorization:`Bearer ${localStorage.getItem("atoken")}`
         }}
       );
       if (!data.success) {
@@ -25,12 +31,46 @@ export const AdminContextProvider = (props) => {
     }
   }
 
-  async function handleToggle(id, availaible) {
+  async function getAllAppointments() { 
+    try {
+      const { data } = await axios.get(
+        `${import.meta.env.VITE_BACKEND_URL}all-appointments`,{headers:{
+          Authorization:`Bearer ${localStorage.getItem("atoken")}`
+        }}
+      );
+      if (!data.success) {
+        toast.error(data.message);
+      } else {
+        setAppintments(data.appointments);
+      }
+    } catch (err) {
+      toast.error(err.message);
+    }
+  }
+
+  async function getAllUsers() {
+    try {
+      const { data } = await axios.get(
+        `http://localhost:3000/api/admin/users-list`,{headers:{
+          Authorization:`Bearer ${localStorage.getItem("atoken")}`
+        }}
+      );
+      if (!data.success) {
+        toast.error(data.message);
+      } else {
+        setUsers(data.users);
+      }
+    } catch (err) {
+      toast.error(err.message);
+    }
+  }
+
+  async function handleToggle(id, availaible) { 
     try {
       const { data } = await axios.patch(
         `${import.meta.env.VITE_BACKEND_URL}change-doctor-availability`,
         { id: id, availaible: availaible },{headers:{
-          Authorisation:`Bearer ${localStorage.getItem("atoken")}`
+          Authorization:`Bearer ${localStorage.getItem("atoken")}`
         }}
       );
 
@@ -43,7 +83,37 @@ export const AdminContextProvider = (props) => {
     }
   }
 
-  const value = { doctors, getAllDoctors,handleToggle };
+  
+  async function cancelAppointment(a_id){ 
+      try{
+        const {data}=await axios.post(`${import.meta.env.VITE_BACKEND_URL}cancel-appointment`,{a_id:a_id},{headers:{
+            Authorization:`Bearer ${localStorage.getItem("atoken")}`
+          }}
+        );
+        toast.success(data.message);
+        await getAllAppointments();
+        await getAllDoctors();
+      }catch(err){
+        toast.error(err.message);
+      }
+    }
+
+
+
+   useEffect(()=>{
+    
+    if(logger==="Admin"){
+      (async (params) => {
+        await getAllDoctors();
+        await getAllAppointments();
+        await getAllUsers();
+     })()
+    } 
+  },[logger]);
+
+
+
+  const value = { doctors, getAllDoctors,handleToggle ,appointments,getAllAppointments, users, getAllUsers,cancelAppointment};
   return (
     <AdminContext.Provider value={value}>
       {props.children}

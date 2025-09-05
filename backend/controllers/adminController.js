@@ -3,6 +3,8 @@ import {v2 as cloudinary} from "cloudinary";
 import {doctorModel} from "../models/doctorModel.js";
 import validator from "validator";
 import jwt from "jsonwebtoken"
+import { appointmentModel } from "../models/appoinmentModel.js";
+import { userModel } from "../models/userModel.js";
 
 
 
@@ -68,5 +70,25 @@ export async function allDoctors(req,res){
       res.json({success:true,doctors:data});
   }catch(err){
     return res.json({success:false,message:err.message})
+  }
+}
+
+//api for getting appointments
+export async function allAppointments(req,res) {
+  try{
+     const appointments=await appointmentModel.find({});
+     return res.json({success:true,appointments:appointments.reverse()});
+  }catch(err){
+    return res.json({success:false,message:err.message});
+  }
+}
+
+//api for getting users
+export async function allUsers(req,res) {
+  try{
+     const users=await userModel.find({}).select("-password");
+     return res.json({success:true,users});
+  }catch(err){
+    return res.json({success:false,message:err.message});
   }
 }

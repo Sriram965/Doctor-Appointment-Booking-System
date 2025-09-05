@@ -13,6 +13,7 @@ import earning_icon from './earning_icon.svg'
 import patients_icon from './patients_icon.svg'
 import doctor_nav_icon from "./doctor-nav-icon.png";
 import patients_nav_icon from "./patients_nav_icon.png"
+import patient_icon from "./patient_icon.svg"
 
 export const assets = {
     add_icon,
@@ -29,5 +30,6 @@ export const assets = {
     appointments_icon,
     earning_icon,
     doctor_nav_icon,
-    patients_nav_icon
+    patients_nav_icon,
+    patient_icon
 }

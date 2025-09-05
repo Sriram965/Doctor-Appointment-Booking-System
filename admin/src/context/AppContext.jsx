@@ -1,16 +1,39 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createContext } from "react";
+import { ClipLoader } from "react-spinners";
 
-export const AppContext=createContext();
+const override = {
+  display: "block",
+  margin: "0 auto",
+  borderColor: "gray"
+};
 
-export const  AppContextProvider=(props)=>{
-    // const [loggedIn,setLoggedIn]=useState(false);
+export const AppContext = createContext();
 
-     const value={};
+export const AppContextProvider = (props) => {
+  const [logger, setLogger] = useState("");
+  useEffect(() => {
+    if (localStorage.getItem("atoken")) {
+      //if (localStorage.getItem("dtoken")) localStorage.removeItem("dtoken");
+      setLogger("Admin");
+    }else if (localStorage.getItem("dtoken")) {
+      //if (localStorage.getItem("atoken")) localStorage.removeItem("atoken");
+      setLogger("Doctor");
+    }
+  }, [logger]);
 
-    return (
-        <AppContext.Provider value={value}>
-            {props.children}
-        </AppContext.Provider>
-    )
-}
+  if(logger===""){
+    return (<ClipLoader
+            cssOverride={override}
+            size={300}
+            aria-label="Loading Spinner"
+            data-testid="loader"
+          />)
+  }
+
+  const value = { logger, setLogger };
+
+  return (
+    <AppContext.Provider value={value}>{props.children}</AppContext.Provider>
+  );
+};

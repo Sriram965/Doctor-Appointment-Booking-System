@@ -79,6 +79,10 @@ export async function bookAppointment(req,res){
       const {userId,docId,slotDate,slotTime,amount}=req.body;
       const docData=await doctorModel.findById(docId).select("-password");
 
+      if(!docData.availaible){
+         return res.json({success:false,message:"Doctor is not Availaible!"})
+      }
+
       let slots_booked=docData.slots_booked;
       
       if(slots_booked && slots_booked[slotDate] ){

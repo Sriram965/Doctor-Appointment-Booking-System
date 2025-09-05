@@ -54,13 +54,11 @@ export default function DoctorForm() {
     formDoctor.append("address",JSON.stringify(details.address));
     formDoctor.append("fees",details.fees);
 
-
     setLoading(true);
     try{
         const {data}=await axios.post(`${import.meta.env.VITE_BACKEND_URL}add-doctor`,formDoctor,{headers:{
-          Authorisation:`Bearer ${localStorage.getItem("atoken")}`
+          Authorization:`Bearer ${localStorage.getItem("atoken")}`
         }});
-        console.log(data);
         setLoading(false);
         if(data.success)toast.success(data.message);
         else toast.error(data.message);
