@@ -10,6 +10,7 @@ export default function Login() {
   const [log,setLog]=useState("Admin")
   const [email,setEmail]=useState("");
   const [password,setPassword]=useState("");
+  const {setLogger} = useContext(AppContext);
 
   const navigate=useNavigate();
 
@@ -22,6 +23,7 @@ export default function Login() {
           localStorage.setItem("atoken",data.token);
           if(localStorage.getItem("dtoken")) localStorage.removeItem("dtoken");
           navigate("/admin");
+          setLogger("Admin");
           toast.success("Logged In Successfully");
          }else{
           toast.error(data.message);
@@ -32,6 +34,7 @@ export default function Login() {
           localStorage.setItem("dtoken",data.token);
           if(localStorage.getItem("atoken")) localStorage.removeItem("atoken");
           navigate("/doctor");
+          setLogger("Doctor");
           toast.success("Logged In Successfully");
          }else{
           toast.error(data.message);

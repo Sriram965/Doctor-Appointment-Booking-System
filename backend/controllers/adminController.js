@@ -23,7 +23,7 @@ export async function addDoctor(req, res) {
     }
 
     //for password
-    if(password.length<6){
+    if(password.length<8){
         return res.json({success:false,message:"enter a strog password and a password of length 8"});
     }
 

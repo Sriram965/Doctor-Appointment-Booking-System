@@ -44,13 +44,12 @@ export async function userLogin(req,res){
 }
 
 //get user profile data
-
 export async function getProfileData(req,res) {
 
     try{
-       const {email}=req.user;
-       const result=await userModel.findOne({email:email}).select("-password");
-       res.json({success:true,user:result});
+      const {email}=req.user;
+      const result=await userModel.findOne({email:email}).select("-password");
+      res.json({success:true,user:result});
     }catch(err){
        res.json({success:false,message:err.message});
     }

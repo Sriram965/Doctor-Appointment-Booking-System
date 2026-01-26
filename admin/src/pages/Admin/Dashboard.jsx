@@ -4,6 +4,7 @@ import { AdminContext } from '../../context/AdminContext'
 
 export default function Dashboard() {
   const {users,appointments,doctors,cancelAppointment}=useContext(AdminContext);
+
   
   return (
     <div className='max-w-3/4'>
@@ -36,8 +37,8 @@ export default function Dashboard() {
           <p>Latest Appointments</p>
         </div>
         {
-          appointments?.slice(0,10).map((appointment,index) => {
-            const docData=doctors.find(doc=> doc._id===appointment.docId);
+          appointments.slice(0,10).map((appointment,index) => {
+            const docData=doctors?.find(doc=> doc._id===appointment.docId);
             return(
               <div key={index} className='flex p-4 items-center gap-4'>
                 <img src={docData.image} className='w-12 rounded-full' />

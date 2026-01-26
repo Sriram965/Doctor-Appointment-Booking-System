@@ -2,6 +2,13 @@ import { createContext, useState ,useEffect, useContext} from "react";
 import axios from "axios"
 import { toast } from "react-toastify";
 import { AppContext } from "./AppContext";
+import { ClipLoader } from "react-spinners";
+
+const override = {
+  display: "block",
+  margin: "0 auto",
+  borderColor: "gray"
+};
 
 export const DoctorContext = createContext();
 
@@ -10,6 +17,24 @@ export const DoctorContextProvider = (props) => {
   const {logger}=useContext(AppContext);
   const [appointments, setAppointments] = useState([]);
   const [doctor, setDoctor] = useState(null);
+  const [users, setUsers] = useState([])
+
+  async function getAllUsers() {
+    try {
+      const { data } = await axios.get(
+        `http://localhost:3000/api/admin/users-list`,{headers:{
+          Authorization:`Bearer ${localStorage.getItem("atoken")}`
+        }}
+      );
+      if (!data.success) {
+        toast.error(data.message);
+      } else {
+        setUsers(data.users);
+      }
+    } catch (err) {
+      toast.error(err.message);
+    }
+  }
 
 
   async function getAllAppointments(params) {
@@ -86,9 +111,20 @@ export const DoctorContextProvider = (props) => {
       (async (params) => {
         await getDoctorData();
         await getAllAppointments();
+        await getAllUsers();
       })();
     }
   }, [logger]);
+
+  if(logger==="Doctor" && (!doctor || appointments.length==0 || users.length==0)){
+      return (<ClipLoader
+              cssOverride={override}
+              size={300}
+              aria-label="Loading Spinner"
+              data-testid="loader"
+      />)
+    }
+  
 
   const value = {doctor,appointments,completeAppointment,cancelAppointment,getDoctorData};
   return (

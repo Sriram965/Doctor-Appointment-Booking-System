@@ -51,7 +51,7 @@ export async function doctorLogin(req, res) {
 export async function getDoctorData(req, res) {
   const { id } = req.user;
   try {
-    const docData = await doctorModel.findById(id);
+    const docData = await doctorModel.findById(id).select("-password");
     if (!docData)
       return res.json({ success: false, message: "No doctor availaible" });
     return res.json({ success: true, doctor: docData });

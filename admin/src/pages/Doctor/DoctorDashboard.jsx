@@ -49,14 +49,14 @@ export default function DoctorDashboard() {
         {appointments?.slice(0, 10).map((appointment, index) => {
           return (
             <div key={index} className="flex p-4 items-center gap-4">
-              <img
+              {/* <img
                 src={appointment.userData.image}
                 className="w-12 rounded-full"
-              />
+              /> */}
               <div className="flex-1">
-                <p className="text-sm font-normal">
+                {/* <p className="text-sm font-normal">
                   {appointment.userData.name}
-                </p>
+                </p> */}
                 <p className="text-sm font-normal">
                   {appointment.slotDate} {appointment.slotTime}
                 </p>

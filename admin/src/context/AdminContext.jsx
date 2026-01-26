@@ -3,6 +3,13 @@ import { createContext ,useContext} from "react";
 import { toast } from "react-toastify";
 import axios from "axios";
 import { AppContext } from "./AppContext";
+import { ClipLoader } from "react-spinners";
+
+const override = {
+  display: "block",
+  margin: "0 auto",
+  borderColor: "gray"
+};
 
 export const AdminContext = createContext();
 
@@ -101,17 +108,25 @@ export const AdminContextProvider = (props) => {
 
 
    useEffect(()=>{
-    
     if(logger==="Admin"){
       (async (params) => {
-        await getAllDoctors();
         await getAllAppointments();
         await getAllUsers();
+        await getAllDoctors();
      })()
     } 
   },[logger]);
 
+   if(logger==="Admin" && (doctors.length==0 || appointments.length==0 || users.length==0)){
+      return (<ClipLoader
+        cssOverride={override}
+        size={300}
+        aria-label="Loading Spinner"
+        data-testid="loader"
+      />)
+    }
 
+  
 
   const value = { doctors, getAllDoctors,handleToggle ,appointments,getAllAppointments, users, getAllUsers,cancelAppointment};
   return (
